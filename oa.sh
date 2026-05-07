@@ -10,6 +10,13 @@ if [ -f "$HOME/.openclaw-android/scripts/lib.sh" ]; then
     if [ -f "$HOME/.openclaw-android/scripts/backup.sh" ]; then
         source "$HOME/.openclaw-android/scripts/backup.sh"
     fi
+elif [ -f "./scripts/lib.sh" ]; then
+    # Use local lib.sh during development or initial run
+    # shellcheck source=/dev/null
+    source "./scripts/lib.sh"
+    if [ -f "./scripts/backup.sh" ]; then
+        source "./scripts/backup.sh"
+    fi
 else
     OA_VERSION="1.0.27"
     RED='\033[0;31m'
@@ -236,8 +243,66 @@ case "${1:-}" in
     --version|-v)
         show_version
         ;;
-    --help|-h|"")
+    --help|-h)
         show_help
+        ;;
+    "")
+        # Run interactive menu if no arguments are provided
+        if declare -f interactive_menu > /dev/null 2>&1; then
+            options=(
+                "Status: Show installation status"
+                "Update: Update OpenClaw and Android patches"
+                "Install: Install optional tools (tmux, AI CLIs, etc.)"
+                "Backup: Create a full backup of OpenClaw data"
+                "Restore: Restore from a backup"
+                "System: Disable Phantom Process Killer (Requires Root)"
+                "Uninstall: Remove OpenClaw on Android"
+                "Exit"
+            )
+            interactive_menu "OpenClaw on Android - Main Menu" "${options[@]}"
+            choice=$?
+
+            case $choice in
+                0) cmd_status ;;
+                1) cmd_update ;;
+                2) cmd_install ;;
+                3)
+                    if declare -f cmd_backup > /dev/null 2>&1; then
+                        cmd_backup ""
+                    else
+                        echo -e "${RED}[FAIL]${NC} backup.sh not found. Run: oa --update"
+                        exit 1
+                    fi
+                    ;;
+                4)
+                    if declare -f cmd_restore > /dev/null 2>&1; then
+                        cmd_restore
+                    else
+                        echo -e "${RED}[FAIL]${NC} backup.sh not found. Run: oa --update"
+                        exit 1
+                    fi
+                    ;;
+                5)
+                    # Phantom process killer via root
+                    if command -v su >/dev/null 2>&1; then
+                        echo -e "${YELLOW}Requesting root privileges to disable Phantom Process Killer...${NC}"
+                        if su -c "settings put global settings_enable_monitor_phantom_procs false"; then
+                            echo -e "${GREEN}[OK]${NC} Phantom Process Killer disabled successfully."
+                        else
+                            echo -e "${RED}[FAIL]${NC} Failed to disable Phantom Process Killer. Root access might have been denied."
+                        fi
+                    else
+                        echo -e "${RED}[FAIL]${NC} Root access (su) not found."
+                        echo "If your device is not rooted, please follow the ADB method in the documentation:"
+                        echo "docs/disable-phantom-process-killer.md"
+                    fi
+                    ;;
+                6) cmd_uninstall ;;
+                7) exit 0 ;;
+            esac
+        else
+            show_help
+        fi
         ;;
     *)
         echo -e "${RED}Unknown option: $1${NC}"

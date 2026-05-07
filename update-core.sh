@@ -314,7 +314,9 @@ if npm list -g @openai/codex &>/dev/null 2>&1; then
     echo -e "  ${YELLOW}[MIGRATE]${NC} Replacing @openai/codex with Termux-optimized @mmmbuto/codex-cli-termux..."
     npm uninstall -g @openai/codex 2>/dev/null || true
 fi
-update_ai_tool "claude" "@anthropic-ai/claude-code" "Claude Code" && AI_FOUND=true
+# Claude code was removed, but if we need to update Hermes agent in the future, we could add logic here.
+# Hermes Agent is updated via its own mechanism or re-running curl | bash.
+# For now, we leave the others.
 update_ai_tool "gemini" "@google/gemini-cli" "Gemini CLI" && AI_FOUND=true
 update_ai_tool "codex" "@mmmbuto/codex-cli-termux" "Codex CLI (Termux)" && AI_FOUND=true
 # Create/refresh codex CLI wrapper (DioNanos fork launcher fix)
