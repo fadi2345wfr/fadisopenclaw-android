@@ -203,7 +203,7 @@ This single command updates all installed components at once:
 - **OpenClaw** — Core package (`openclaw@latest`)
 - **code-server** — Browser IDE
 - **OpenCode** — AI coding assistant
-- **AI CLI tools** — Claude Code, Gemini CLI, Codex CLI (Termux)
+- **AI CLI tools** — Hermes Agent, Gemini CLI, Codex CLI (Termux)
 - **Android patches** — Compatibility patches from this project
 
 Already up-to-date components are skipped. Components you haven't installed are not touched — only what's already on your device gets updated. Safe to run multiple times.
@@ -307,7 +307,7 @@ Each tool is offered via an individual Y/n prompt. You choose which ones to inst
 | [OpenCode](https://opencode.ai/) | AI coding assistant (TUI). Auto-installs [Bun](https://bun.sh/) and [proot](https://proot-me.github.io/) as dependencies | `bun install -g` |
 | [Chromium](https://www.chromium.org/) | Browser automation for OpenClaw (~400MB) | Custom install script |
 | [Playwright](https://playwright.dev/) | Browser automation library (requires Chromium). Auto-configures `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` | Custom install script |
-| [Claude Code](https://github.com/anthropics/claude-code) (Anthropic) | AI CLI tool | `npm install -g` |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) (NousResearch) | AI CLI tool | `curl | bash` |
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli) (Google) | AI CLI tool | `npm install -g` |
 | [Codex CLI](https://github.com/DioNanos/codex-termux) (Termux fork of OpenAI Codex) | AI CLI tool | `npm install -g` |
 
@@ -438,7 +438,7 @@ Presents 11 individual Y/n prompts (via `/dev/tty`) for optional tools:
 - tmux, ttyd, dufs, android-tools
 - Chromium, Playwright
 - code-server, OpenCode
-- Claude Code, Gemini CLI, Codex CLI (Termux)
+- Hermes Agent, Gemini CLI, Codex CLI (Termux)
 
 All selections are collected upfront before any installation begins. This allows the user to make all decisions at once and walk away during the install.
 
@@ -497,7 +497,7 @@ Installs the tools selected in Step 3:
 - **OpenCode**: AI coding assistant using proot + ld.so concatenation for Bun standalone binaries
 - **Chromium**: Browser automation support for OpenClaw (~400MB)
 - **Playwright**: Browser automation library (`playwright-core` via npm). Auto-sets `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` and `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` environment variables. Installs Chromium automatically if not already present
-- **AI CLI tools**: Claude Code, Gemini CLI, Codex CLI (Termux) — installed via `npm install -g`
+- **AI CLI tools**: Hermes Agent (`curl | bash`), Gemini CLI, Codex CLI (Termux) (`npm install -g`)
 
 ### [8/8] Verification — `tests/verify-install.sh`
 
@@ -592,7 +592,7 @@ Updates tools that are already installed:
 - **code-server**: Runs `install-code-server.sh` in update mode. Skipped if not installed
 - **OpenCode**: Updates if installed; offers to install if not. Requires glibc architecture
 - **Chromium**: Updates if installed. Skipped if not installed
-- **AI CLI tools** (Claude Code, Gemini CLI, Codex CLI (Termux)): Compares installed vs latest npm version, updates if needed. Tools not installed are not offered for installation
+- **AI CLI tools** (Hermes Agent, Gemini CLI, Codex CLI (Termux)): Compares installed vs latest npm version, updates if needed. Tools not installed are not offered for installation
 
 </details>
 

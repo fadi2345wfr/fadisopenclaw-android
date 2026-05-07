@@ -37,7 +37,7 @@ INSTALL_DUFS=false
 INSTALL_ANDROID_TOOLS=false
 INSTALL_CODE_SERVER=false
 INSTALL_OPENCODE=false
-INSTALL_CLAUDE_CODE=false
+INSTALL_HERMES_AGENT=false
 INSTALL_GEMINI_CLI=false
 INSTALL_CODEX_CLI=false
 INSTALL_CHROMIUM=false
@@ -51,7 +51,7 @@ if declare -f interactive_multiselect > /dev/null 2>&1; then
         "Chromium (browser automation for OpenClaw, ~400MB)"
         "code-server (browser IDE)"
         "OpenCode (AI coding assistant)"
-        "Claude Code CLI"
+        "Hermes Agent"
         "Gemini CLI"
         "Codex CLI (Termux)"
     )
@@ -68,7 +68,7 @@ if declare -f interactive_multiselect > /dev/null 2>&1; then
             4) INSTALL_CHROMIUM=true ;;
             5) INSTALL_CODE_SERVER=true ;;
             6) INSTALL_OPENCODE=true ;;
-            7) INSTALL_CLAUDE_CODE=true ;;
+            7) INSTALL_HERMES_AGENT=true ;;
             8) INSTALL_GEMINI_CLI=true ;;
             9) INSTALL_CODEX_CLI=true ;;
         esac
@@ -82,7 +82,7 @@ else
     if ask_yn "Install Chromium (browser automation for OpenClaw, ~400MB)?"; then INSTALL_CHROMIUM=true; fi
     if ask_yn "Install code-server (browser IDE)?"; then INSTALL_CODE_SERVER=true; fi
     if ask_yn "Install OpenCode (AI coding assistant)?"; then INSTALL_OPENCODE=true; fi
-    if ask_yn "Install Claude Code CLI?"; then INSTALL_CLAUDE_CODE=true; fi
+    if ask_yn "Install Hermes Agent?"; then INSTALL_HERMES_AGENT=true; fi
     if ask_yn "Install Gemini CLI?"; then INSTALL_GEMINI_CLI=true; fi
     if ask_yn "Install Codex CLI (Termux)?"; then INSTALL_CODEX_CLI=true; fi
 fi
@@ -154,7 +154,7 @@ if [ "$INSTALL_CODE_SERVER" = true ]; then mkdir -p "$PROJECT_DIR/patches" && cp
 
 if [ "$INSTALL_OPENCODE" = true ]; then bash "$SCRIPT_DIR/scripts/install-opencode.sh" install; fi
 
-if [ "$INSTALL_CLAUDE_CODE" = true ]; then npm install -g @anthropic-ai/claude-code; fi
+if [ "$INSTALL_HERMES_AGENT" = true ]; then curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash; fi
 if [ "$INSTALL_GEMINI_CLI" = true ]; then npm install -g @google/gemini-cli; fi
 if [ "$INSTALL_CODEX_CLI" = true ]; then
     npm install -g @mmmbuto/codex-cli-termux

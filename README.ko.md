@@ -203,7 +203,7 @@ oa --update && source ~/.bashrc
 - **OpenClaw** — 코어 패키지 (`openclaw@latest`)
 - **code-server** — 브라우저 IDE
 - **OpenCode** — AI 코딩 어시스턴트
-- **AI CLI 도구** — Claude Code, Gemini CLI, Codex CLI (Termux)
+- **AI CLI 도구** — Hermes Agent, Gemini CLI, Codex CLI (Termux)
 - **Android 패치** — 이 프로젝트의 호환성 패치
 
 이미 최신인 컴포넌트는 스킵됩니다. 설치하지 않은 컴포넌트는 건드리지 않고 — 기기에 이미 설치된 것만 업데이트합니다. 여러 번 실행해도 안전합니다.
@@ -305,7 +305,7 @@ OpenClaw은 [node-llama-cpp](https://github.com/withcatai/node-llama-cpp)를 통
 | [OpenCode](https://opencode.ai/) | AI 코딩 어시스턴트 (TUI). [Bun](https://bun.sh/)과 [proot](https://proot-me.github.io/)을 의존성으로 자동 설치 | `bun install -g` |
 | [Chromium](https://www.chromium.org/) | OpenClaw 브라우저 자동화 (~400MB) | 전용 설치 스크립트 |
 | [Playwright](https://playwright.dev/) | 브라우저 자동화 라이브러리 (Chromium 필요). `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 자동 설정 | 전용 설치 스크립트 |
-| [Claude Code](https://github.com/anthropics/claude-code) (Anthropic) | AI CLI 도구 | `npm install -g` |
+| [Hermes Agent](https://github.com/NousResearch/hermes-agent) (NousResearch) | AI CLI 도구 | `curl | bash` |
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli) (Google) | AI CLI 도구 | `npm install -g` |
 | [Codex CLI](https://github.com/DioNanos/codex-termux) (OpenAI Codex의 Termux 포크) | AI CLI 도구 | `npm install -g` |
 
@@ -436,7 +436,7 @@ PLATFORM_NEEDS_BUILD_TOOLS=true
 - tmux, ttyd, dufs, android-tools
 - Chromium, Playwright
 - code-server, OpenCode
-- Claude Code, Gemini CLI, Codex CLI (Termux)
+- Hermes Agent, Gemini CLI, Codex CLI (Termux)
 
 모든 선택은 설치 시작 전에 한 번에 수집됩니다. 사용자가 모든 결정을 마치면 설치 중 자리를 비울 수 있습니다.
 
@@ -495,7 +495,7 @@ PLATFORM_NEEDS_BUILD_TOOLS=true
 - **OpenCode**: AI 코딩 어시스턴트. proot + ld.so 결합 방식으로 Bun 독립 실행 바이너리 지원
 - **Chromium**: OpenClaw 브라우저 자동화 지원 (~400MB)
 - **Playwright**: 브라우저 자동화 라이브러리 (`playwright-core` npm 설치). `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 및 `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` 환경변수 자동 설정. Chromium 미설치 시 자동 설치
-- **AI CLI 도구**: Claude Code, Gemini CLI, Codex CLI (Termux) — `npm install -g`로 설치
+- **AI CLI 도구**: Hermes Agent (`curl | bash`), Gemini CLI, Codex CLI (Termux) (`npm install -g`)로 설치
 
 ### [8/8] 검증 — `tests/verify-install.sh`
 
@@ -590,7 +590,7 @@ GitHub에서 전체 저장소 tarball을 다운로드하고 임시 디렉토리�
 - **code-server**: `install-code-server.sh`를 update 모드로 실행. 미설치 시 스킵
 - **OpenCode**: 설치된 경우 업데이트, 미설치 시 설치 여부 문의. glibc 아키텍처 필요
 - **Chromium**: 설치된 경우 업데이트. 미설치 시 스킵
-- **AI CLI 도구** (Claude Code, Gemini CLI, Codex CLI (Termux)): 설치된 버전과 최신 npm 버전을 비교하여 필요 시 업데이트. 미설치 도구는 설치를 제안하지 않음
+- **AI CLI 도구** (Hermes Agent, Gemini CLI, Codex CLI (Termux)): 설치된 버전과 최신 버전을 비교하여 필요 시 업데이트. 미설치 도구는 설치를 제안하지 않음
 
 </details>
 
