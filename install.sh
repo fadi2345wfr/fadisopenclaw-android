@@ -42,16 +42,50 @@ INSTALL_GEMINI_CLI=false
 INSTALL_CODEX_CLI=false
 INSTALL_CHROMIUM=false
 
-if ask_yn "Install tmux (terminal multiplexer)?"; then INSTALL_TMUX=true; fi
-if ask_yn "Install ttyd (web terminal)?"; then INSTALL_TTYD=true; fi
-if ask_yn "Install dufs (file server)?"; then INSTALL_DUFS=true; fi
-if ask_yn "Install android-tools (adb)?"; then INSTALL_ANDROID_TOOLS=true; fi
-if ask_yn "Install Chromium (browser automation for OpenClaw, ~400MB)?"; then INSTALL_CHROMIUM=true; fi
-if ask_yn "Install code-server (browser IDE)?"; then INSTALL_CODE_SERVER=true; fi
-if ask_yn "Install OpenCode (AI coding assistant)?"; then INSTALL_OPENCODE=true; fi
-if ask_yn "Install Claude Code CLI?"; then INSTALL_CLAUDE_CODE=true; fi
-if ask_yn "Install Gemini CLI?"; then INSTALL_GEMINI_CLI=true; fi
-if ask_yn "Install Codex CLI (Termux)?"; then INSTALL_CODEX_CLI=true; fi
+if declare -f interactive_multiselect > /dev/null 2>&1; then
+    tool_options=(
+        "tmux (terminal multiplexer)"
+        "ttyd (web terminal)"
+        "dufs (file server)"
+        "android-tools (adb)"
+        "Chromium (browser automation for OpenClaw, ~400MB)"
+        "code-server (browser IDE)"
+        "OpenCode (AI coding assistant)"
+        "Claude Code CLI"
+        "Gemini CLI"
+        "Codex CLI (Termux)"
+    )
+    selected_indices=""
+    interactive_multiselect "Select optional tools to install:" selected_indices "${tool_options[@]}"
+
+    # Process selected indices
+    for idx in $selected_indices; do
+        case $idx in
+            0) INSTALL_TMUX=true ;;
+            1) INSTALL_TTYD=true ;;
+            2) INSTALL_DUFS=true ;;
+            3) INSTALL_ANDROID_TOOLS=true ;;
+            4) INSTALL_CHROMIUM=true ;;
+            5) INSTALL_CODE_SERVER=true ;;
+            6) INSTALL_OPENCODE=true ;;
+            7) INSTALL_CLAUDE_CODE=true ;;
+            8) INSTALL_GEMINI_CLI=true ;;
+            9) INSTALL_CODEX_CLI=true ;;
+        esac
+    done
+else
+    # Fallback to simple yes/no prompts if TUI fails
+    if ask_yn "Install tmux (terminal multiplexer)?"; then INSTALL_TMUX=true; fi
+    if ask_yn "Install ttyd (web terminal)?"; then INSTALL_TTYD=true; fi
+    if ask_yn "Install dufs (file server)?"; then INSTALL_DUFS=true; fi
+    if ask_yn "Install android-tools (adb)?"; then INSTALL_ANDROID_TOOLS=true; fi
+    if ask_yn "Install Chromium (browser automation for OpenClaw, ~400MB)?"; then INSTALL_CHROMIUM=true; fi
+    if ask_yn "Install code-server (browser IDE)?"; then INSTALL_CODE_SERVER=true; fi
+    if ask_yn "Install OpenCode (AI coding assistant)?"; then INSTALL_OPENCODE=true; fi
+    if ask_yn "Install Claude Code CLI?"; then INSTALL_CLAUDE_CODE=true; fi
+    if ask_yn "Install Gemini CLI?"; then INSTALL_GEMINI_CLI=true; fi
+    if ask_yn "Install Codex CLI (Termux)?"; then INSTALL_CODEX_CLI=true; fi
+fi
 
 step 4 "Core Infrastructure (L1)"
 bash "$SCRIPT_DIR/scripts/install-infra-deps.sh"

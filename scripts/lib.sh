@@ -6,6 +6,7 @@
 # ── Color constants ──
 RED='\033[0;31m'
 GREEN='\033[0;32m'
+BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 BOLD='\033[1m'
 NC='\033[0m'
@@ -149,4 +150,162 @@ load_platform_config() {
     # shellcheck source=/dev/null
     source "$config_path"
     return 0
+}
+
+# ── Interactive TUI Functions ──
+
+# Usage: interactive_menu "Prompt" "Option 1" "Option 2" ...
+# Returns selected index in $?
+interactive_menu() {
+    local prompt="$1"
+    shift
+    local options=("$@")
+    local selected=0
+    local key
+
+    # Hide cursor
+    tput civis 2>/dev/null || true
+
+    # Function to cleanup on exit
+    _cleanup_menu() {
+        tput cnorm 2>/dev/null || true
+    }
+    trap _cleanup_menu EXIT INT TERM
+
+    # Ensure we read from tty if available, otherwise from stdin
+    local read_cmd="read -rsn1 key"
+    if (echo -n "" > /dev/tty) 2>/dev/null; then
+        read_cmd="read -rsn1 key < /dev/tty"
+    fi
+
+    while true; do
+        echo -e "${BOLD}${BLUE}${prompt}${NC}"
+        for i in "${!options[@]}"; do
+            if [ "$i" -eq "$selected" ]; then
+                # Use inverse video for selected item
+                echo -e "  \033[7m> ${options[$i]}\033[0m"
+            else
+                echo -e "    ${options[$i]}"
+            fi
+        done
+
+        eval "$read_cmd"
+        if [[ $key == $'\x1b' ]]; then
+            # Read rest of escape sequence
+            if (echo -n "" > /dev/tty) 2>/dev/null; then
+                read -rsn2 key < /dev/tty
+            else
+                read -rsn2 key
+            fi
+            if [[ $key == '[A' ]]; then # Up arrow
+                ((selected--))
+                if [ $selected -lt 0 ]; then selected=$((${#options[@]} - 1)); fi
+            elif [[ $key == '[B' ]]; then # Down arrow
+                ((selected++))
+                if [ $selected -ge ${#options[@]} ]; then selected=0; fi
+            fi
+        elif [[ $key == "" ]]; then # Enter key
+            break
+        fi
+
+        # Move cursor up to redraw
+        for i in "${!options[@]}"; do tput cuu1 2>/dev/null || true; done
+        tput cuu1 2>/dev/null || true # For prompt
+    done
+
+    # Restore cursor
+    tput cnorm 2>/dev/null || true
+    trap - EXIT INT TERM
+
+    return $selected
+}
+
+# Usage: interactive_multiselect "Prompt" selected_indices_var "Option 1" "Option 2" ...
+interactive_multiselect() {
+    local prompt="$1"
+    local result_var="$2"
+    shift 2
+    local options=("$@")
+    local selected=0
+    local key
+    local -a checked=()
+
+    # Initialize checked array to 0
+    for i in "${!options[@]}"; do
+        checked[$i]=0
+    done
+
+    # Hide cursor
+    tput civis 2>/dev/null || true
+
+    # Function to cleanup on exit
+    _cleanup_multiselect() {
+        tput cnorm 2>/dev/null || true
+    }
+    trap _cleanup_multiselect EXIT INT TERM
+
+    # Ensure we read from tty if available, otherwise from stdin
+    local read_cmd="read -rsn1 key"
+    if (echo -n "" > /dev/tty) 2>/dev/null; then
+        read_cmd="read -rsn1 key < /dev/tty"
+    fi
+
+    while true; do
+        echo -e "${BOLD}${BLUE}${prompt}${NC} (Space to toggle, Enter to confirm)"
+        for i in "${!options[@]}"; do
+            local prefix="[ ]"
+            if [ "${checked[$i]}" -eq 1 ]; then
+                prefix="[${GREEN}x${NC}]"
+            fi
+
+            if [ "$i" -eq "$selected" ]; then
+                echo -e "  \033[7m> ${prefix} ${options[$i]}\033[0m"
+            else
+                echo -e "    ${prefix} ${options[$i]}"
+            fi
+        done
+
+        eval "$read_cmd"
+        if [[ $key == $'\x1b' ]]; then
+            if (echo -n "" > /dev/tty) 2>/dev/null; then
+                read -rsn2 key < /dev/tty
+            else
+                read -rsn2 key
+            fi
+            if [[ $key == '[A' ]]; then # Up arrow
+                ((selected--))
+                if [ $selected -lt 0 ]; then selected=$((${#options[@]} - 1)); fi
+            elif [[ $key == '[B' ]]; then # Down arrow
+                ((selected++))
+                if [ $selected -ge ${#options[@]} ]; then selected=0; fi
+            fi
+        elif [[ $key == " " ]]; then # Space key
+            if [ "${checked[$selected]}" -eq 0 ]; then
+                checked[$selected]=1
+            else
+                checked[$selected]=0
+            fi
+        elif [[ $key == "" ]]; then # Enter key
+            break
+        fi
+
+        # Move cursor up to redraw
+        for i in "${!options[@]}"; do tput cuu1 2>/dev/null || true; done
+        tput cuu1 2>/dev/null || true # For prompt
+    done
+
+    # Restore cursor
+    tput cnorm 2>/dev/null || true
+    trap - EXIT INT TERM
+
+    # Build result string of space-separated indices
+    local res=""
+    for i in "${!checked[@]}"; do
+        if [ "${checked[$i]}" -eq 1 ]; then
+            res+="$i "
+        fi
+    done
+
+    # Assign to variable dynamically
+    eval "$result_var=\"${res% }\""
 }
